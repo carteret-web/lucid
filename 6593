@@ -1,0 +1,16 @@
+$env:JAVA_HOME="C:\Program Files\Java\jdk-17.0.21.1"
+.\gradlew.bat clean test jacocoTestReport
+$f = Get-ChildItem build\reports\jacoco -Recurse -Filter *.xml | Select-Object -First 1
+[xml]$r = (Get-Content $f.FullName -Raw) -replace '<!DOCTYPE[^>]*>',''
+$s = $r.report.package | Where-Object { $_.name -notmatch '/observabilitymetricsservice/(model|configuration|collection|repository|exception|appd/model|appd/util|appd/flowmap|batch/quartzscheduler/mongodb)(/|$)' }
+$c = $s.counter | Where-Object { $_.type -in 'LINE','BRANCH' }
+$cov = ($c.covered | Measure-Object -Sum).Sum
+$mis = ($c.missed | Measure-Object -Sum).Sum
+"covered=$cov missed=$mis coverage={0:P1}" -f ($cov/($cov+$mis))
+git status --short --untracked-files=all
+
+$s = $r.report.package | Where-Object { $_.name -notmatch '/datamartservice/(model|configuration|collection|repository|exception|batch/quartzscheduler/mongodb)(/|$)' }
+$s = $r.report.package | Where-Object { $_.name -notmatch '/gatewayservice/(collection|configuration|filter|repository|controller/response)(/|$)' }
+$s = $r.report.package | Where-Object { $_.name -notmatch '/pulseapiservice/(model|configuration|collection|repository|exception|controller/request|controller/response|interceptor|service/HealthTestService)(/|$)' }
+$s = $r.report.package | Where-Object { $_.name -notmatch '/servicenowservice/(model|configuration|collection|repository|exception|batch/quartzscheduler/mongodb)(/|$)' }
+
