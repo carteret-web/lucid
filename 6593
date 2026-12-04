@@ -1,2 +1,1 @@
-$s = $r.report.package | Where-Object { $_.name -notmatch '/observabilityrelationsservice/(model|configuration|collection|repository|exception|appd|elastic|sploc/model|batch/quartzscheduler/mongodb)(/|$)' }
-'LINE','BRANCH' | ForEach-Object { $t=$_; $x = $s.counter | Where-Object type -eq $t; [pscustomobject]@{ type=$t; missed=($x.missed | Measure-Object -Sum).Sum; covered=($x.covered | Measure-Object -Sum).Sum } }
+$s | ForEach-Object { $c = $_.counter | Where-Object { $_.type -in 'LINE','BRANCH' }; [pscustomobject]@{ missed = ($c.missed | Measure-Object -Sum).Sum; covered = ($c.covered | Measure-Object -Sum).Sum; name = $_.name } } | Sort-Object missed -Descending | Select-Object -First 10 | Format-Table -AutoSize
